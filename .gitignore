@@ -23,6 +23,9 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
+# Publish output
+out/
+
 # .NET Core
 project.lock.json
 project.fragment.lock.json
@@ -55,3 +58,6 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Azure Publish Profile (enthält Zugangsdaten, nie committen)
+*.[Pp]ublish[Ss]ettings

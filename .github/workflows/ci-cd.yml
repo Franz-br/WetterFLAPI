@@ -1,0 +1,46 @@
+name: Continuous Integration and Deployment
+
+on:
+  push:
+    branches:
+      - develop
+
+env:
+  AZURE_WEBAPP_NAME: WetterForLudwig    # Name der eigenen Azure Web App
+  DOTNET_VERSION: '10.0.x'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: Development
+
+    steps:
+      - name: Checkout code 💫
+        uses: actions/checkout@v4
+
+      - name: Setup dotnet 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # dotnet is already installed from the previous step, so we can just run dotnet commands
+      - name: Restore dependencies 📦
+        run: dotnet restore WetterAPI-FL.sln
+
+      - name: Build App 🏗
+        run: dotnet build -c Release --no-restore WetterAPI-FL.sln
+
+      # Tests
+      - name: Automated Tests
+        run: dotnet test Weather.Tests -c Release --no-build
+
+      # Publish
+      - name: Publish App
+        run: dotnet publish WetterAPI-FL/WetterAPI-FL.csproj -c Release -o ./out
+
+      - name: Deploy to Azure Web Apps
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ./out
